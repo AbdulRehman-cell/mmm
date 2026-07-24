@@ -1,0 +1,45 @@
+# Local development / testing only.
+# Render deploys using Dockerfile directly; this compose file
+# is provided for local parity and to spin up a local Mongo instance.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mmm-app:local
+    container_name: mmm-app
+    restart: unless-stopped
+    ports:
+      - "10000:10000"
+    environment:
+      NODE_ENV: production
+      PORT: 10000
+      MONGO_URI: mongodb://mongo:27017/mmm
+      CLIENT_ORIGIN: http://localhost:10000
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:10000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  mongo:
+    image: mongo:7.0.12
+    container_name: mmm-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_data:

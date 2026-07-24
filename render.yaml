@@ -1,0 +1,23 @@
+# Render Blueprint - infrastructure as code
+# Deploy via: https://dashboard.render.com/blueprints
+
+services:
+  - type: web
+    name: mmm-app
+    runtime: docker
+    plan: starter
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGO_URI
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
